@@ -1,0 +1,3 @@
+asyncua==3.0.0
+cryptography==51.0.1
+tzdata==2026.6

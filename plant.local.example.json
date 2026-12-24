@@ -1,0 +1,10 @@
+{
+  "endpoint": "opc.tcp://192.168.0.1:4840",
+  "user": "reader",
+  "source_id": "PLC_MixingFilling",
+  "timezone": "Asia/Riyadh",
+  "log_folder": "local/logs",
+  "database": "local/plant_history.db",
+  "identity_dir": "local/opcua",
+  "server_cert": "local/plc-server.cer"
+}

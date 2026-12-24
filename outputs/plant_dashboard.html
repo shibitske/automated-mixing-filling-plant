@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mixing &amp; Filling Plant</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f6f8; --white: #fff; --ink: #172b3b; --muted: #526777;
+      --line: #dce5eb; --nav: #14293a; --nav-text: #cbdae6;
+      --teal: #087d76; --teal-light: #e7f5f3; --blue: #315d9e;
+      --warn: #8b4d1c; --warn-bg: #fff1e4;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--paper); }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, select:focus-visible { outline: 3px solid #168eaa; outline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: 222px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { background: var(--nav); color: var(--nav-text); padding: 30px 17px; }
+    .brand { display: flex; gap: 12px; align-items: center; padding: 0 6px 35px; }
+    .brand strong { display: block; color: var(--white); line-height: 1.25; font-size: 1.08rem; }
+    .brand span { display: block; margin-top: 4px; font-size: .8rem; }
+    .brand-mark { width: 30px; height: 33px; flex: 0 0 30px; position: relative; }
+    .brand-mark i { display: block; position: absolute; bottom: 3px; width: 6px; border-radius: 2px; background: #59d1c4; }
+    .brand-mark i:nth-child(1) { height: 13px; left: 0; }
+    .brand-mark i:nth-child(2) { height: 21px; left: 10px; }
+    .brand-mark i:nth-child(3) { height: 29px; left: 20px; }
+    nav { display: grid; gap: 6px; }
+    nav button {
+      width: 100%; border: 0; background: transparent; color: var(--nav-text); text-align: left;
+      padding: 11px 13px; border-radius: 7px; white-space: nowrap;
+    }
+    nav button:hover { background: #203b4e; color: white; }
+    nav button[aria-current="page"] {
+      background: #234354; color: white; box-shadow: inset 3px 0 #59d1c4; font-weight: 600;
+    }
+    main { padding: 32px clamp(20px, 4vw, 56px) 48px; min-width: 0; width: 100%; max-width: 1660px; }
+    .page-head { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.2rem); letter-spacing: -.035em; line-height: 1.15; }
+    h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.015em; }
+    .action, select {
+      padding: 8px 12px; border-radius: 6px; border: 1px solid #bdd0da; background: var(--white); color: var(--ink);
+    }
+    .action:hover { border-color: var(--teal); color: var(--teal); }
+    .action:disabled { color: var(--muted); cursor: default; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+    .toolbar label { display: grid; gap: 5px; color: var(--muted); font-size: .86rem; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .metric { background: var(--white); border: 1px solid var(--line); border-radius: 9px; padding: 15px 17px; min-width: 0; }
+    .metric-label { display: block; color: var(--muted); font-size: .86rem; margin-bottom: 5px; }
+    .metric strong { font-size: 1.62rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(245px, .95fr); align-items: start; gap: 16px; }
+    .card { background: var(--white); border: 1px solid var(--line); border-radius: 9px; min-width: 0; }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 19px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: .9rem; white-space: nowrap; }
+    th { font-weight: 600; background: #f4f7f9; color: #435a6a; font-size: .79rem; }
+    th, td { padding: 11px 13px; border-top: 1px solid #e6edf1; }
+    th:first-child, td:first-child { padding-left: 19px; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    .row-selected td { background: var(--teal-light); }
+    .batch-button { color: var(--teal); font: inherit; font-weight: 650; background: transparent; border: 0; padding: 6px 7px; margin: -6px -7px; border-radius: 4px; }
+    .batch-button:hover { text-decoration: underline; }
+    .pill { display: inline-block; border-radius: 100px; padding: 4px 9px; font-size: .78rem; font-weight: 650; background: #edf2f7; color: #344b60; }
+    .pill-aborted { background: var(--warn-bg); color: var(--warn); }
+    .pill-completed { background: var(--teal-light); color: #18645c; }
+    .details { padding: 0 19px 17px; }
+    .details dl { margin: 0; }
+    .details dl div { display: flex; gap: 12px; justify-content: space-between; border-top: 1px solid #e6edf1; padding: 9px 0; font-size: .87rem; }
+    .details dt { color: var(--muted); }
+    .details dd { margin: 0; font-weight: 600; text-align: right; }
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .empty { margin: 0; padding: 23px 19px; color: var(--muted); }
+    .details .empty { padding: 14px 0; }
+    #error { color: #8d3023; background: #fff0ed; border: 1px solid #f2c5bc; border-radius: 7px; padding: 11px 14px; }
+    .chart-area { padding: 4px 18px 15px; }
+    canvas { display: block; width: 100%; height: 360px; }
+    .chart-legend { display: flex; gap: 18px; flex-wrap: wrap; padding: 10px 0 0 13px; font-size: .86rem; color: var(--muted); }
+    .chart-legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .chart-legend i { width: 12px; height: 3px; background: var(--teal); border-radius: 2px; }
+    .chart-legend span:nth-child(2) i { background: var(--blue); }
+    @media (max-width: 1050px) {
+      .layout { grid-template-columns: 178px minmax(0, 1fr); }
+      main { padding: 24px 20px 35px; }
+      .split { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .layout { display: block; }
+      .sidebar { padding: 14px 12px 10px; }
+      .brand { padding: 0 7px 12px; }
+      nav { display: flex; overflow: auto; }
+      nav button { width: auto; }
+      main { padding: 19px 12px 32px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      canvas { height: 280px; }
+    }
+  </style>
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div><strong>Mixing &amp; Filling</strong><span>Plant history</span></div>
+      </div>
+      <nav aria-label="Plant records">
+        <button type="button" data-view="batches" aria-current="page">Batch history</button>
+        <button type="button" data-view="alarms">Alarms &amp; faults</button>
+        <button type="button" data-view="trends">Trends</button>
+      </nav>
+    </aside>
+    <main>
+      <header class="page-head">
+        <h1 id="page-title">Batch history</h1>
+        <button class="action" id="refresh" type="button">Refresh</button>
+      </header>
+      <p id="error" role="alert" hidden></p>
+      <section class="metrics" aria-label="Database totals">
+        <div class="metric"><span class="metric-label">Saved batches</span><strong id="count-batches">—</strong></div>
+        <div class="metric"><span class="metric-label">Approved bottles</span><strong id="count-approved">—</strong></div>
+        <div class="metric"><span class="metric-label">Incoming alarms</span><strong id="count-alarms">—</strong></div>
+        <div class="metric"><span class="metric-label">Trend samples</span><strong id="count-trends">—</strong></div>
+      </section>
+      <section id="view-batches" class="split" aria-label="Batch history">
+        <div class="card">
+          <div class="card-head"><h2>Saved batches</h2></div>
+          <div class="table-wrap">
+            <table id="batch-table">
+              <thead><tr><th scope="col">Archive</th><th scope="col">PLC batch</th><th scope="col">Recipe</th><th scope="col">Mode</th><th scope="col">Ended</th><th scope="col">Outcome</th></tr></thead>
+              <tbody id="batch-rows"></tbody>
+            </table>
+          </div>
+          <p class="empty" id="batch-empty" hidden>No saved batches.</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 id="detail-title">Batch details</h2></div>
+          <div class="details" id="batch-details"></div>
+        </div>
+      </section>
+      <section id="view-alarms" class="card" aria-label="Alarms and faults" hidden>
+        <div class="card-head">
+          <h2>Incoming alarms</h2>
+          <div class="toolbar"><label>Batch<select id="alarm-batch"></select></label></div>
+        </div>
+        <div class="table-wrap">
+          <table id="alarm-table">
+            <thead><tr><th scope="col">Timestamp</th><th scope="col">Alarm</th><th scope="col">PLC batch</th><th scope="col">Phase</th></tr></thead>
+            <tbody id="alarm-rows"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="alarm-empty" hidden></p>
+      </section>
+      <section id="view-trends" class="card" aria-label="Trends" hidden>
+        <div class="card-head">
+          <h2>Process trends</h2>
+          <div class="toolbar">
+            <label>Measurement
+              <select id="trend-group">
+                <option value="temperature">Mixer temperature</option>
+                <option value="dose">Bottle dose</option>
+                <option value="mixer-volume">Mixer volume at fill start</option>
+              </select>
+            </label>
+            <label>Batch<select id="trend-batch"></select></label>
+          </div>
+        </div>
+        <div class="chart-area" id="chart-area">
+          <canvas id="trend-chart" role="img" aria-label="Process values over time"></canvas>
+          <div class="chart-legend" id="trend-legend"></div>
+        </div>
+        <p class="empty" id="trend-empty" hidden></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
